@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>شات العمل الداخلي - المطور</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#008069">
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { margin: 0; background: #f0f2f5; display: flex; height: 100vh; overflow: hidden; }
@@ -547,6 +549,12 @@
         } catch (err) {
             alert("حدث خطأ أثناء المسح، تأكد من الاتصال بالإنترنت.");
         }
+    }
+    
+    if ("serviceWorker" in navigator) {
+        const swCode = "self.addEventListener('fetch', () => {});";
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
     }
 
 </script>

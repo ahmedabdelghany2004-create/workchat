@@ -75,11 +75,23 @@
 <div class="login-overlay" id="loginScreen">
   <div class="login-card">
     <h3>اختر رقم الجهاز للدخول</h3>
-    <select id="deviceSelect"></select>
+    <select id="deviceSelect">
+  <option value="PC-01">PC-01</option>
+  <option value="PC-02">PC-02</option>
+  <option value="PC-03">PC-03</option>
+  <option value="PC-04">PC-04</option>
+  <option value="PC-05">PC-05</option>
+  <option value="PC-06">PC-06</option>
+  <option value="PC-07">PC-07</option>
+  <option value="PC-08">PC-08</option>
+  <option value="PC-09">PC-09</option>
+  <option value="PC-10">PC-10</option>
+  <option value="PC-11">PC-11</option>
+  <option value="PC-12">PC-12</option>
+</select>
     <button onclick="login()">دخول النظام</button>
   </div>
 </div>
-
 <!-- القائمة الجانبية للأجهزة -->
 <div class="sidebar">
   <div class="side-header">
@@ -122,54 +134,76 @@
   </div>
 </div>
 <script>
+const DEVICES = ["ALL", "PC-01", "PC-02", "PC-03", "PC-04", "PC-05", "PC-06", "PC-07", "PC-08", "PC-09", "PC-10", "PC-11", "PC-12"];
+
+// 1. ملء قائمة الأجهزة فوراً في البداية
+const sel = document.getElementById("deviceSelect");
+if (sel) {
+  sel.innerHTML = "";
+  DEVICES.forEach(d => {
+    if (d !== "ALL") {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+// 2. تأمين التخزين المحلي
+let store = { get: () => "", set: () => {} };
+try {
+  store = {
+    get: (k) => localStorage.getItem(k) || "",
+    set: (k, v) => localStorage.setItem(k, v)
+  };
+} catch (e) {}
+
 const p1 = "workchat-47b26-default-rtdb";
 const p2 = "firebaseio";
 const DB_URL = `https://${p1}.${p2}.com`;
 
-let myDevice = localStorage.getItem("wc_device") || "";
+let myDevice = store.get("wc_device");
 let activeChat = "ALL";
 let allMessages = {};
 let presenceData = {};
 let replyData = null;
 
-// إعداد الوضع الليلي
-if (localStorage.getItem("wc_theme") === "dark") {
+if (store.get("wc_theme") === "dark") {
   document.body.classList.add("dark");
   document.getElementById("themeBtn").textContent = "☀️";
 }
+
 function toggleTheme() {
   document.body.classList.toggle("dark");
   const isDark = document.body.classList.contains("dark");
-  localStorage.setItem("wc_theme", isDark ? "dark" : "light");
+  store.set("wc_theme", isDark ? "dark" : "light");
   document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
 }
-
-// تعبئة قائمة الدخول
-const sel = document.getElementById("deviceSelect");
-DEVICES.filter(d => d !== "ALL").forEach(d => {
-  sel.innerHTML += `<option value="${d}">${d}</option>`;
-});
 
 if (myDevice) startApp();
 
 function login() {
+  if (!sel || !sel.value) return;
   myDevice = sel.value;
-  localStorage.setItem("wc_device", myDevice);
+  store.set("wc_device", myDevice);
   startApp();
 }
 
 function startApp() {
   document.getElementById("loginScreen").style.display = "none";
   document.getElementById("myDeviceName").textContent = myDevice;
-  if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
-  
+  try {
+    if ("Notification" in window && Notification.permission !== "granted") {
+      Notification.requestPermission();
+    }
+  } catch (e) {}
   updatePresence();
-  setInterval(updatePresence, 25000); // تحديث حالة الاتصال كل 25 ثانية
+  setInterval(updatePresence, 25000);
   listenToDatabase();
   renderSidebar();
 }
 
-// تحديث لمبة الاتصال (متصل الآن)
 function updatePresence() {
   fetch(`${DB_URL}/presence/${myDevice}.json`, {
     method: "PUT",
@@ -177,7 +211,6 @@ function updatePresence() {
   });
 }
 
-// الاستماع الفوري عبر EventSource لتقليل استهلاك الإنترنت
 function listenToDatabase() {
   const evtSource = new EventSource(`${DB_URL}/.json`);
   evtSource.addEventListener("put", e => {
@@ -244,7 +277,7 @@ function renderMessages() {
   msgs.forEach(([id, m]) => {
     const isMe = m.sender === myDevice;
     const quoteHtml = m.replyTo ? `<div class="quote-box"><strong>${m.replyTo.sender}:</strong> ${m.replyTo.text}</div>` : "";
-    const fileHtml = m.fileData ? (m.fileType.startsWith("image/") 
+    const fileHtml = m.fileData ? (m.fileType && m.fileType.startsWith("image/") 
       ? `<br><img src="${m.fileData}" style="max-width:200px; border-radius:8px; margin-top:6px;">`
       : `<br><a href="${m.fileData}" download="${m.fileName}" style="color:#38bdf8; font-size:13px;">📄 تحميل: ${m.fileName}</a>`) : "";
     const reacts = m.reactions ? Object.values(m.reactions).join(" ") : "";
@@ -265,7 +298,6 @@ function renderMessages() {
   box.scrollTop = box.scrollHeight;
 }
 
-// نظام الرد على رسالة محددة
 function setReply(id, sender, text) {
   replyData = { id, sender, text };
   document.getElementById("replyToUser").textContent = "الرد على: " + sender;

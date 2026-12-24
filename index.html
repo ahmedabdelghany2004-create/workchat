@@ -388,17 +388,19 @@ function renderMessages() {
       : `<br><a href="${m.fileData}" download="${m.fileName}" style="color:#38bdf8; font-size:13px;">📄 تحميل: ${m.fileName}</a>`) : "";
     
     const reactsList = m.reactions ? Object.values(m.reactions) : [];
-    const reactsHtml = reactsList.length > 0 ? `<span class="react-pills">${reactsList.join(" ")}</span>` : "";
+    const reactsHtml = reactsList.length > 0 ? `<div><span class="react-pills">${reactsList.join(" ")}</span></div>` : "";
 
     box.innerHTML += `
-      <div class="msg ${isMe ? 'me' : 'other'}">
-        <div style="font-size:11px; opacity:0.75; margin-bottom:3px;">${m.sender} • ${m.time || ''}</div>
-        ${quoteHtml}
-        <div>${m.text || ''} ${fileHtml}</div>
-        <div class="msg-actions">
-          <button class="act-btn" onclick="setReply('${id}', '${m.sender}', '${(m.text || 'مرفق').replace(/'/g, "")}')">↩️ رد</button>
-          <button class="act-btn" onclick="toggleReactMenu('rm_${id}')">😊</button>
+      <div class="msg-row ${isMe ? 'me' : 'other'}">
+        <div class="msg">
+          <div style="font-size:11px; opacity:0.75; margin-bottom:3px;">${m.sender} • ${m.time || ''}</div>
+          ${quoteHtml}
+          <div>${m.text || ''} ${fileHtml}</div>
           ${reactsHtml}
+        </div>
+        <div class="side-actions">
+          <button class="act-btn" title="تفاعل" onclick="toggleReactMenu('rm_${id}')">😊</button>
+          <button class="act-btn" title="رد" onclick="setReply('${id}', '${m.sender}', '${(m.text || 'مرفق').replace(/'/g, "")}')">↩️</button>
         </div>
         <div class="react-menu" id="rm_${id}">
           <span onclick="addReact('${room}', '${id}', '👍')">👍</span>

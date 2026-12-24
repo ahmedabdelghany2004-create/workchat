@@ -24,22 +24,24 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: var(--bg-main); color: var(--text-main); height: 100dvh; display: flex; overflow: hidden; transition: 0.2s; }
   
-  /* القائمة الجانبية */
-  .sidebar { width: 300px; background: var(--bg-side); border-left: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; }
+  .sidebar { width: 310px; background: var(--bg-side); border-left: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; }
   .side-header { padding: 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
   .device-list { flex: 1; overflow-y: auto; padding: 8px; }
   .device-item { padding: 12px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; transition: 0.15s; }
   .device-item:hover, .device-item.active { background: var(--hover); border: 1px solid var(--border); }
   .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; display: inline-block; margin-left: 8px; }
   .status-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+  .unread-badge { background: #ef4444; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 12px; margin-right: 6px; }
 
-  /* منطقة المحادثة */
+  .side-footer { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 6px; background: var(--bg-side); flex-wrap: wrap; }
+  .side-footer button { flex: 1; min-width: 85px; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .side-footer button.danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+
   .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg-chat); position: relative; }
   .chat-header { padding: 12px 16px; background: var(--bg-side); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
   .back-btn { display: none; background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; }
   .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   
-  /* الفقاعات والردود */
   .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
   .msg.me { align-self: flex-start; background: var(--msg-me); color: var(--msg-me-txt); border-bottom-right-radius: 4px; }
   .msg.other { align-self: flex-end; background: var(--msg-other); color: var(--msg-other-txt); border-bottom-left-radius: 4px; }
@@ -47,19 +49,26 @@
   .msg-actions { display: flex; gap: 6px; margin-top: 6px; font-size: 12px; opacity: 0.85; align-items: center; }
   .act-btn { background: rgba(0,0,0,0.1); border: none; border-radius: 8px; padding: 2px 6px; cursor: pointer; color: inherit; }
 
-  /* شريط الكتابة */
   .reply-preview { background: var(--bg-side); padding: 8px 16px; border-top: 1px solid var(--border); display: none; justify-content: space-between; align-items: center; font-size: 13px; }
   .input-bar { padding: 10px; background: var(--bg-side); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
   .input-bar input[type="text"] { flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); outline: none; }
   .icon-btn { background: var(--accent); color: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
-  .theme-btn { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; cursor: pointer; color: var(--text-main); }
 
-  /* شاشة الدخول */
   .login-overlay { position: fixed; inset: 0; background: var(--bg-main); display: flex; align-items: center; justify-content: center; z-index: 50; }
   .login-card { background: var(--bg-side); padding: 24px; border-radius: 16px; border: 1px solid var(--border); width: 90%; max-width: 340px; text-align: center; }
-  .login-card select, .login-card button { width: 100%; padding: 12px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border); }
-  .login-card button { background: var(--accent); color: #fff; border: none; font-weight: bold; cursor: pointer; }
   .login-card select, .login-card input, .login-card button { width: 100%; padding: 12px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); }
+  .login-card button { background: var(--accent); color: #fff; border: none; font-weight: bold; cursor: pointer; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 100%; position: absolute; inset: 0; }
+    .chat-area { width: 100%; position: absolute; inset: 0; transform: translateX(-100%); transition: 0.25s ease; z-index: 20; }
+    body.mobile-chat-open .chat-area { transform: translateX(0); }
+    .back-btn { display: inline-block; }
+  }
+</style>
+</head>
+<body>
+
 <div class="login-overlay" id="loginScreen">
   <div class="login-card">
     <h3>اختر رقم الجهاز للدخول</h3>
@@ -82,46 +91,6 @@
   </div>
 </div>
 
-  /* تحسين شاشة الموبايل */
-  @media (max-width: 768px) {
-    .sidebar { width: 100%; position: absolute; inset: 0; }
-    .chat-area { width: 100%; position: absolute; inset: 0; transform: translateX(-100%); transition: 0.25s ease; z-index: 20; }
-    body.mobile-chat-open .chat-area { transform: translateX(0); }
-    .back-btn { display: inline-block; }
-    
-  .side-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: var(--bg-side); }
-  .side-footer button { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 5px; }
-  .side-footer button.danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
-  
-  .unread-badge { background: #ef4444; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 12px; margin-right: 6px; }
-  }
-  
-</style>
-</head>
-<body>
-
-<!-- شاشة اختيار الجهاز -->
-<div class="login-overlay" id="loginScreen">
-  <div class="login-card">
-    <h3>اختر رقم الجهاز للدخول</h3>
-    <select id="deviceSelect">
-  <option value="PC-01">PC-01</option>
-  <option value="PC-02">PC-02</option>
-  <option value="PC-03">PC-03</option>
-  <option value="PC-04">PC-04</option>
-  <option value="PC-05">PC-05</option>
-  <option value="PC-06">PC-06</option>
-  <option value="PC-07">PC-07</option>
-  <option value="PC-08">PC-08</option>
-  <option value="PC-09">PC-09</option>
-  <option value="PC-10">PC-10</option>
-  <option value="PC-11">PC-11</option>
-  <option value="PC-12">PC-12</option>
-</select>
-    <button onclick="login()">دخول النظام</button>
-  </div>
-</div>
-<!-- القائمة الجانبية للأجهزة -->
 <div class="sidebar">
   <div class="side-header">
     <div>
@@ -132,14 +101,13 @@
   
   <div class="device-list" id="deviceList"></div>
 
-  <!-- الشريط السفلي أسفل قائمة الأجهزة -->
   <div class="side-footer">
     <button onclick="toggleTheme()" id="themeBtn">🌙 الوضع الليلي</button>
+    <button onclick="changeDevice()">🔄 تغيير الجهاز</button>
     <button class="danger" onclick="clearOldChats()">🗑️ مسح الكل</button>
   </div>
 </div>
 
-<!-- نافذة المحادثة -->
 <div class="chat-area">
   <div class="chat-header">
     <button class="back-btn" onclick="closeMobileChat()">➔</button>
@@ -151,7 +119,6 @@
 
   <div class="messages" id="messagesBox"></div>
 
-  <!-- معاينة الرد على رسالة -->
   <div class="reply-preview" id="replyPreview">
     <div>
       <strong id="replyToUser" style="color:var(--accent);"></strong>
@@ -160,7 +127,6 @@
     <button onclick="cancelReply()" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-main);">✕</button>
   </div>
 
-  <!-- شريط الإرسال -->
   <div class="input-bar">
     <input type="file" id="fileInput" hidden onchange="handleFile(this)">
     <button class="icon-btn" style="background:#64748b;" onclick="document.getElementById('fileInput').click()">📎</button>
@@ -171,39 +137,6 @@
 <script>
 const DEVICES = ["ALL", "PC-01", "PC-02", "PC-03", "PC-04", "PC-05", "PC-06", "PC-07", "PC-08", "PC-09", "PC-10", "PC-11", "PC-12"];
 
-let unreadCounts = {}; // لحفظ عدد الرسائل الجديدة لكل جهاز
-
-// صوت تنبيه خفيف مدمج (0 بايت إنترنت)
-function playNotifySound() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(580, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime); // صوت هادئ ومريح
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.14);
-  } catch (e) {}
-}
-
-// 1. ملء قائمة الأجهزة فوراً في البداية
-const sel = document.getElementById("deviceSelect");
-if (sel) {
-  sel.innerHTML = "";
-  DEVICES.forEach(d => {
-    if (d !== "ALL") {
-      const opt = document.createElement("option");
-      opt.value = d;
-      opt.textContent = d;
-      sel.appendChild(opt);
-    }
-  });
-}
-
-// 2. تأمين التخزين المحلي
 let store = { get: () => "", set: () => {} };
 try {
   store = {
@@ -217,9 +150,11 @@ const p2 = "firebaseio";
 const DB_URL = `https://${p1}.${p2}.com`;
 
 let myDevice = store.get("wc_device");
+let myEmpName = store.get("wc_emp_name");
 let activeChat = "ALL";
 let allMessages = {};
 let presenceData = {};
+let unreadCounts = {};
 let replyData = null;
 
 if (store.get("wc_theme") === "dark") {
@@ -234,11 +169,25 @@ function toggleTheme() {
   document.getElementById("themeBtn").textContent = isDark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
 }
 
+function playNotifySound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(580, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.14);
+  } catch (e) {}
+}
+
 if (myDevice) startApp();
 
-let myEmpName = store.get("wc_emp_name");
-
 function login() {
+  const sel = document.getElementById("deviceSelect");
   if (!sel || !sel.value) return;
   myDevice = sel.value;
   const nameInp = document.getElementById("empNameInput");
@@ -269,6 +218,58 @@ function updatePresence() {
   });
 }
 
+function listenToDatabase() {
+  const presSource = new EventSource(`${DB_URL}/presence.json`);
+  const updatePres = (e) => {
+    const res = JSON.parse(e.data);
+    if (!res.data) return;
+    if (res.path === "/") {
+      presenceData = res.data;
+    } else {
+      const dev = res.path.replace("/", "");
+      presenceData[dev] = res.data;
+    }
+    renderSidebar();
+  };
+  presSource.addEventListener("put", updatePres);
+  presSource.addEventListener("patch", updatePres);
+
+  const msgSource = new EventSource(`${DB_URL}/messages.json`);
+  const updateMsgs = (e) => {
+    const res = JSON.parse(e.data);
+    if (res.path === "/") {
+      allMessages = res.data || {};
+    } else {
+      const parts = res.path.split("/").filter(Boolean);
+      if (parts.length >= 2) {
+        const [room, msgId, subKey, subUser] = parts;
+        allMessages[room] = allMessages[room] || {};
+        if (!subKey) {
+          const isNew = !allMessages[room][msgId];
+          allMessages[room][msgId] = res.data;
+
+          if (isNew && res.data && res.data.sender && !res.data.sender.startsWith(myDevice)) {
+            playNotifySound();
+            const senderTarget = room === "ALL" ? "ALL" : (res.data.senderId || res.data.sender.split(" ")[0]);
+            const isMobileClosed = window.innerWidth <= 768 && !document.body.classList.contains("mobile-chat-open");
+            if (activeChat !== senderTarget || isMobileClosed) {
+              unreadCounts[senderTarget] = (unreadCounts[senderTarget] || 0) + 1;
+              renderSidebar();
+            }
+          }
+        } else if (subKey === "reactions" && subUser) {
+          allMessages[room][msgId].reactions = allMessages[room][msgId].reactions || {};
+          allMessages[room][msgId].reactions[subUser] = res.data;
+        }
+      }
+    }
+    renderMessages();
+  };
+  msgSource.addEventListener("put", updateMsgs);
+  msgSource.addEventListener("patch", updateMsgs);
+
+  setInterval(renderSidebar, 15000);
+}
 function renderSidebar() {
   const list = document.getElementById("deviceList");
   list.innerHTML = "";
@@ -308,13 +309,6 @@ function selectChat(target) {
   renderMessages();
 }
 
-function changeDevice() {
-  if (!confirm("هل تريد الخروج وتغيير الجهاز أو الاسم؟")) return;
-  store.set("wc_device", "");
-  store.set("wc_emp_name", "");
-  location.reload();
-}
-
 function closeMobileChat() {
   document.body.classList.remove("mobile-chat-open");
 }
@@ -330,7 +324,7 @@ function renderMessages() {
   box.innerHTML = "";
 
   msgs.forEach(([id, m]) => {
-    const isMe = (m.senderId === myDevice) || (m.sender && m.sender.startsWith(myDevice));if (isNew && res.data && res.data.sender && !res.data.sender.startsWith(myDevice)) {
+    const isMe = (m.senderId === myDevice) || (m.sender && m.sender.startsWith(myDevice));
     const quoteHtml = m.replyTo ? `<div class="quote-box"><strong>${m.replyTo.sender}:</strong> ${m.replyTo.text}</div>` : "";
     const fileHtml = m.fileData ? (m.fileType && m.fileType.startsWith("image/") 
       ? `<br><img src="${m.fileData}" style="max-width:200px; border-radius:8px; margin-top:6px;">`
@@ -411,7 +405,6 @@ function addReact(room, msgId, emoji) {
   });
 }
 
-// مسح جميع المحادثات لتقليل حجم قاعدة البيانات وتوفير الإنترنت
 function clearOldChats() {
   if (!confirm("هل أنت متأكد من مسح جميع المحادثات والملفات من قاعدة البيانات نهائياً؟")) return;
   fetch(`${DB_URL}/messages.json`, { method: "DELETE" }).then(() => {
@@ -421,6 +414,12 @@ function clearOldChats() {
   });
 }
 
+function changeDevice() {
+  if (!confirm("هل تريد الخروج وتغيير الجهاز أو الاسم؟")) return;
+  store.set("wc_device", "");
+  store.set("wc_emp_name", "");
+  location.reload();
+}
 </script>
 </body>
 </html>

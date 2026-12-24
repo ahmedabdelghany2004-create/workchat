@@ -390,14 +390,12 @@ function renderMessages() {
     const reactsList = m.reactions ? Object.values(m.reactions) : [];
     const reactsHtml = reactsList.length > 0 ? `<div><span class="react-pills">${reactsList.join(" ")}</span></div>` : "";
 
-        box.innerHTML += `
+            box.innerHTML += `
       <div class="msg-row ${isMe ? 'me' : 'other'}">
         <div class="msg">
+          <div style="font-size:11px; opacity:0.75; margin-bottom:3px;">${m.sender} • ${m.time || ''}</div>
           ${quoteHtml}
-          <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
-            <span>${m.text || ''} ${fileHtml}</span>
-            <span style="font-size:10px; opacity:0.75; white-space:nowrap;">• ${m.sender} (${m.time || ''})</span>
-          </div>
+          <div>${m.text || ''} ${fileHtml}</div>
           ${reactsHtml}
         </div>
         <div class="side-actions">

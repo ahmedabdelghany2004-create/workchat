@@ -64,6 +64,20 @@
     .chat-area { width: 100%; position: absolute; inset: 0; transform: translateX(-100%); transition: 0.25s ease; z-index: 20; }
     body.mobile-chat-open .chat-area { transform: translateX(0); }
     .back-btn { display: inline-block; }
+
+      /* لوحة الإيموجي أسفل الشات */
+  .emoji-picker { background: var(--bg-side); border-top: 1px solid var(--border); padding: 8px 12px; display: none; gap: 8px; flex-wrap: wrap; max-height: 110px; overflow-y: auto; }
+  .emoji-picker span { font-size: 20px; cursor: pointer; padding: 2px 5px; border-radius: 6px; }
+  .emoji-picker span:hover { background: var(--hover); }
+
+  /* قائمة تفاعل الرسائل المنبثقة */
+  .react-menu { display: none; gap: 4px; background: var(--bg-side); border: 1px solid var(--border); padding: 4px 8px; border-radius: 20px; position: absolute; bottom: -28px; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .msg.me .react-menu { right: 0; }
+  .msg.other .react-menu { left: 0; }
+  .react-menu.show { display: flex; }
+  .react-menu span { cursor: pointer; font-size: 16px; padding: 2px; transition: 0.1s; }
+  .react-menu span:hover { transform: scale(1.25); }
+  .react-pills { display: inline-flex; gap: 3px; background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 10px; font-size: 12px; }
   }
 </style>
 </head>
@@ -127,9 +141,21 @@
     <button onclick="cancelReply()" style="background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-main);">✕</button>
   </div>
 
+    <!-- لوحة الإيموجي للكتابة -->
+  <div class="emoji-picker" id="emojiPicker">
+    <span onclick="insertEmoji('😊')">😊</span><span onclick="insertEmoji('😂')">😂</span>
+    <span onclick="insertEmoji('❤️')">❤️</span><span onclick="insertEmoji('👍')">👍</span>
+    <span onclick="insertEmoji('🙏')">🙏</span><span onclick="insertEmoji('👏')">👏</span>
+    <span onclick="insertEmoji('🔥')">🔥</span><span onclick="insertEmoji('✅')">✅</span>
+    <span onclick="insertEmoji('⚠️')">⚠️</span><span onclick="insertEmoji('📌')">📌</span>
+    <span onclick="insertEmoji('🎉')">🎉</span><span onclick="insertEmoji('🤝')">🤝</span>
+  </div>
+
+  <!-- شريط الإرسال -->
   <div class="input-bar">
     <input type="file" id="fileInput" hidden onchange="handleFile(this)">
     <button class="icon-btn" style="background:#64748b;" onclick="document.getElementById('fileInput').click()">📎</button>
+    <button class="icon-btn" style="background:#64748b;" onclick="toggleEmojiPicker()">😊</button>
     <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendMsg()">
     <button class="icon-btn" onclick="sendMsg()">➤</button>
   </div>
@@ -351,7 +377,9 @@ function renderMessages() {
     const fileHtml = m.fileData ? (m.fileType && m.fileType.startsWith("image/") 
       ? `<br><img src="${m.fileData}" style="max-width:200px; border-radius:8px; margin-top:6px;">`
       : `<br><a href="${m.fileData}" download="${m.fileName}" style="color:#38bdf8; font-size:13px;">📄 تحميل: ${m.fileName}</a>`) : "";
-    const reacts = m.reactions ? Object.values(m.reactions).join(" ") : "";
+    
+    const reactsList = m.reactions ? Object.values(m.reactions) : [];
+    const reactsHtml = reactsList.length > 0 ? `<span class="react-pills">${reactsList.join(" ")}</span>` : "";
 
     box.innerHTML += `
       <div class="msg ${isMe ? 'me' : 'other'}">
@@ -360,9 +388,16 @@ function renderMessages() {
         <div>${m.text || ''} ${fileHtml}</div>
         <div class="msg-actions">
           <button class="act-btn" onclick="setReply('${id}', '${m.sender}', '${(m.text || 'مرفق').replace(/'/g, "")}')">↩️ رد</button>
-          <button class="act-btn" onclick="addReact('${room}', '${id}', '👍')">👍</button>
-          <button class="act-btn" onclick="addReact('${room}', '${id}', '❤️')">❤️</button>
-          <span>${reacts}</span>
+          <button class="act-btn" onclick="toggleReactMenu('rm_${id}')">😊</button>
+          ${reactsHtml}
+        </div>
+        <div class="react-menu" id="rm_${id}">
+          <span onclick="addReact('${room}', '${id}', '👍')">👍</span>
+          <span onclick="addReact('${room}', '${id}', '❤️')">❤️</span>
+          <span onclick="addReact('${room}', '${id}', '😂')">😂</span>
+          <span onclick="addReact('${room}', '${id}', '😮')">😮</span>
+          <span onclick="addReact('${room}', '${id}', '🙏')">🙏</span>
+          <span onclick="addReact('${room}', '${id}', '✅')">✅</span>
         </div>
       </div>`;
   });
@@ -442,6 +477,25 @@ function changeDevice() {
   store.set("wc_emp_name", "");
   location.reload();
 }
+  function toggleEmojiPicker() {
+  const p = document.getElementById("emojiPicker");
+  p.style.display = (p.style.display === "flex") ? "none" : "flex";
+}
+
+function insertEmoji(emoji) {
+  const inp = document.getElementById("msgInput");
+  inp.value += emoji;
+  inp.focus();
+}
+
+function toggleReactMenu(menuId) {
+  document.querySelectorAll(".react-menu").forEach(el => {
+    if (el.id !== menuId) el.classList.remove("show");
+  });
+  const menu = document.getElementById(menuId);
+  if (menu) menu.classList.toggle("show");
+}
+
 </script>
 </body>
 </html>

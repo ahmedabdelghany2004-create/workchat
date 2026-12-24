@@ -59,6 +59,28 @@
   .login-card { background: var(--bg-side); padding: 24px; border-radius: 16px; border: 1px solid var(--border); width: 90%; max-width: 340px; text-align: center; }
   .login-card select, .login-card button { width: 100%; padding: 12px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border); }
   .login-card button { background: var(--accent); color: #fff; border: none; font-weight: bold; cursor: pointer; }
+  .login-card select, .login-card input, .login-card button { width: 100%; padding: 12px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); }
+<div class="login-overlay" id="loginScreen">
+  <div class="login-card">
+    <h3>اختر رقم الجهاز للدخول</h3>
+    <select id="deviceSelect">
+      <option value="PC-01">PC-01</option>
+      <option value="PC-02">PC-02</option>
+      <option value="PC-03">PC-03</option>
+      <option value="PC-04">PC-04</option>
+      <option value="PC-05">PC-05</option>
+      <option value="PC-06">PC-06</option>
+      <option value="PC-07">PC-07</option>
+      <option value="PC-08">PC-08</option>
+      <option value="PC-09">PC-09</option>
+      <option value="PC-10">PC-10</option>
+      <option value="PC-11">PC-11</option>
+      <option value="PC-12">PC-12</option>
+    </select>
+    <input type="text" id="empNameInput" placeholder="اسم الموظف (اختياري، مثل: أحمد)">
+    <button onclick="login()">دخول النظام</button>
+  </div>
+</div>
 
   /* تحسين شاشة الموبايل */
   @media (max-width: 768px) {
@@ -66,7 +88,14 @@
     .chat-area { width: 100%; position: absolute; inset: 0; transform: translateX(-100%); transition: 0.25s ease; z-index: 20; }
     body.mobile-chat-open .chat-area { transform: translateX(0); }
     .back-btn { display: inline-block; }
+    
+  .side-footer { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: var(--bg-side); }
+  .side-footer button { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .side-footer button.danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+  
+  .unread-badge { background: #ef4444; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 12px; margin-right: 6px; }
   }
+  
 </style>
 </head>
 <body>
@@ -99,9 +128,15 @@
       <strong id="myDeviceName">جهاز --</strong>
       <div style="font-size:11px; color:#22c55e;">● متصل الآن</div>
     </div>
-    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
   </div>
+  
   <div class="device-list" id="deviceList"></div>
+
+  <!-- الشريط السفلي أسفل قائمة الأجهزة -->
+  <div class="side-footer">
+    <button onclick="toggleTheme()" id="themeBtn">🌙 الوضع الليلي</button>
+    <button class="danger" onclick="clearOldChats()">🗑️ مسح الكل</button>
+  </div>
 </div>
 
 <!-- نافذة المحادثة -->
@@ -135,6 +170,24 @@
 </div>
 <script>
 const DEVICES = ["ALL", "PC-01", "PC-02", "PC-03", "PC-04", "PC-05", "PC-06", "PC-07", "PC-08", "PC-09", "PC-10", "PC-11", "PC-12"];
+
+let unreadCounts = {}; // لحفظ عدد الرسائل الجديدة لكل جهاز
+
+// صوت تنبيه خفيف مدمج (0 بايت إنترنت)
+function playNotifySound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(580, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime); // صوت هادئ ومريح
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.14);
+  } catch (e) {}
+}
 
 // 1. ملء قائمة الأجهزة فوراً في البداية
 const sel = document.getElementById("deviceSelect");
@@ -171,28 +224,33 @@ let replyData = null;
 
 if (store.get("wc_theme") === "dark") {
   document.body.classList.add("dark");
-  document.getElementById("themeBtn").textContent = "☀️";
+  document.getElementById("themeBtn").textContent = "☀️ الوضع النهاري";
 }
 
 function toggleTheme() {
   document.body.classList.toggle("dark");
   const isDark = document.body.classList.contains("dark");
   store.set("wc_theme", isDark ? "dark" : "light");
-  document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+  document.getElementById("themeBtn").textContent = isDark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
 }
 
 if (myDevice) startApp();
 
+let myEmpName = store.get("wc_emp_name");
+
 function login() {
   if (!sel || !sel.value) return;
   myDevice = sel.value;
+  const nameInp = document.getElementById("empNameInput");
+  myEmpName = nameInp ? nameInp.value.trim() : "";
   store.set("wc_device", myDevice);
+  store.set("wc_emp_name", myEmpName);
   startApp();
 }
 
 function startApp() {
   document.getElementById("loginScreen").style.display = "none";
-  document.getElementById("myDeviceName").textContent = myDevice;
+  document.getElementById("myDeviceName").textContent = myEmpName ? `${myDevice} - ${myEmpName}` : myDevice;
   try {
     if ("Notification" in window && Notification.permission !== "granted") {
       Notification.requestPermission();
@@ -207,26 +265,7 @@ function startApp() {
 function updatePresence() {
   fetch(`${DB_URL}/presence/${myDevice}.json`, {
     method: "PUT",
-    body: JSON.stringify({ lastSeen: Date.now() })
-  });
-}
-
-function listenToDatabase() {
-  const evtSource = new EventSource(`${DB_URL}/.json`);
-  evtSource.addEventListener("put", e => {
-    const data = JSON.parse(e.data).data || {};
-    allMessages = data.messages || {};
-    presenceData = data.presence || {};
-    renderSidebar();
-    renderMessages();
-  });
-  evtSource.addEventListener("patch", () => {
-    fetch(`${DB_URL}/.json`).then(r => r.json()).then(data => {
-      allMessages = data?.messages || {};
-      presenceData = data?.presence || {};
-      renderSidebar();
-      renderMessages();
-    });
+    body: JSON.stringify({ lastSeen: Date.now(), empName: myEmpName })
   });
 }
 
@@ -237,13 +276,19 @@ function renderSidebar() {
 
   DEVICES.forEach(dev => {
     if (dev === myDevice) return;
-    const isOnline = dev === "ALL" || (presenceData[dev] && (now - presenceData[dev].lastSeen < 45000));
-    const label = dev === "ALL" ? "📢 القناة الجماعية (ALL)" : dev;
+    const pInfo = presenceData[dev];
+    const isOnline = dev === "ALL" || (pInfo && (now - pInfo.lastSeen < 90000));
+    const empLabel = (pInfo && pInfo.empName) ? ` - ${pInfo.empName}` : "";
+    const label = dev === "ALL" ? "📢 القناة الجماعية (ALL)" : `${dev}${empLabel}`;
+    const count = unreadCounts[dev] || 0;
+    const badgeHtml = count > 0 ? `<span class="unread-badge">${count}</span>` : "";
+
     list.innerHTML += `
       <div class="device-item ${activeChat === dev ? 'active' : ''}" onclick="selectChat('${dev}')">
         <div>
           <span class="status-dot ${isOnline ? 'online' : ''}"></span>
           <strong>${label}</strong>
+          ${badgeHtml}
         </div>
         <span style="font-size:11px; color:var(--text-sub);">${dev === 'ALL' ? '' : (isOnline ? 'متصل' : 'غير متصل')}</span>
       </div>`;
@@ -252,12 +297,22 @@ function renderSidebar() {
 
 function selectChat(target) {
   activeChat = target;
-  document.getElementById("chatTitle").textContent = target === "ALL" ? "القناة الجماعية (ALL)" : target;
-  const isOnline = presenceData[target] && (Date.now() - presenceData[target].lastSeen < 45000);
+  unreadCounts[target] = 0;
+  const pInfo = presenceData[target];
+  const empLabel = (pInfo && pInfo.empName) ? ` - ${pInfo.empName}` : "";
+  document.getElementById("chatTitle").textContent = target === "ALL" ? "القناة الجماعية (ALL)" : `${target}${empLabel}`;
+  const isOnline = pInfo && (Date.now() - pInfo.lastSeen < 90000);
   document.getElementById("chatSubtitle").textContent = target === "ALL" ? "جميع الأجهزة" : (isOnline ? "متصل الآن 🟢" : "غير متصل");
   document.body.classList.add("mobile-chat-open");
   renderSidebar();
   renderMessages();
+}
+
+function changeDevice() {
+  if (!confirm("هل تريد الخروج وتغيير الجهاز أو الاسم؟")) return;
+  store.set("wc_device", "");
+  store.set("wc_emp_name", "");
+  location.reload();
 }
 
 function closeMobileChat() {
@@ -275,7 +330,7 @@ function renderMessages() {
   box.innerHTML = "";
 
   msgs.forEach(([id, m]) => {
-    const isMe = m.sender === myDevice;
+    const isMe = (m.senderId === myDevice) || (m.sender && m.sender.startsWith(myDevice));if (isNew && res.data && res.data.sender && !res.data.sender.startsWith(myDevice)) {
     const quoteHtml = m.replyTo ? `<div class="quote-box"><strong>${m.replyTo.sender}:</strong> ${m.replyTo.text}</div>` : "";
     const fileHtml = m.fileData ? (m.fileType && m.fileType.startsWith("image/") 
       ? `<br><img src="${m.fileData}" style="max-width:200px; border-radius:8px; margin-top:6px;">`
@@ -317,8 +372,11 @@ function sendMsg(fileObj = null) {
   if (!text && !fileObj) return;
 
   const room = getRoomId(activeChat);
+  const senderLabel = myEmpName ? `${myDevice} (${myEmpName})` : myDevice;
+
   const payload = {
-    sender: myDevice,
+    sender: senderLabel,
+    senderId: myDevice,
     text: text,
     time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
     replyTo: replyData,
@@ -352,6 +410,18 @@ function addReact(room, msgId, emoji) {
     body: JSON.stringify(emoji)
   });
 }
+
+// مسح جميع المحادثات لتقليل حجم قاعدة البيانات وتوفير الإنترنت
+function clearOldChats() {
+  if (!confirm("هل أنت متأكد من مسح جميع المحادثات والملفات من قاعدة البيانات نهائياً؟")) return;
+  fetch(`${DB_URL}/messages.json`, { method: "DELETE" }).then(() => {
+    allMessages = {};
+    renderMessages();
+    alert("تم تفريغ جميع المحادثات بنجاح!");
+  });
+}
+
 </script>
 </body>
 </html>
+ 

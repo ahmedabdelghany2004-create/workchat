@@ -185,7 +185,30 @@ function playNotifySound() {
 }
 
 if (myDevice) startApp();
+  
+// تسجيل عامل الإشعارات في الخلفية
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 
+// إظهار إشعار منبثق في شريط النظام
+function showBrowserNotification(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  // إظهار الإشعار إذا كان التبويب في الخلفية أو شاشة الموبايل مغلقة
+  if (document.hidden || !document.hasFocus()) {
+    navigator.serviceWorker.ready.then((reg) => {
+      reg.showNotification(title, {
+        body: body,
+        icon: "https://flaticon.com",
+        vibrate:,
+        tag: "workchat-msg"
+      });
+    }).catch(() => {
+      new Notification(title, { body: body });
+    });
+  }
+}
+  
 function login() {
   const sel = document.getElementById("deviceSelect");
   if (!sel || !sel.value) return;
@@ -250,6 +273,7 @@ function listenToDatabase() {
 
           if (isNew && res.data && res.data.sender && !res.data.sender.startsWith(myDevice)) {
             playNotifySound();
+            showBrowserNotification(`رسالة جديدة من ${res.data.sender}`, res.data.text || "📎 مرفق جديد");
             const senderTarget = room === "ALL" ? "ALL" : (res.data.senderId || res.data.sender.split(" ")[0]);
             const isMobileClosed = window.innerWidth <= 768 && !document.body.classList.contains("mobile-chat-open");
             if (activeChat !== senderTarget || isMobileClosed) {

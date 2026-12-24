@@ -194,13 +194,10 @@ if ("serviceWorker" in navigator) {
 // إظهار إشعار منبثق في شريط النظام
 function showBrowserNotification(title, body) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  // إظهار الإشعار إذا كان التبويب في الخلفية أو شاشة الموبايل مغلقة
   if (document.hidden || !document.hasFocus()) {
     navigator.serviceWorker.ready.then((reg) => {
       reg.showNotification(title, {
         body: body,
-        icon: "https://flaticon.com",
-        vibrate:,
         tag: "workchat-msg"
       });
     }).catch(() => {
@@ -294,6 +291,7 @@ function listenToDatabase() {
 
   setInterval(renderSidebar, 15000);
 }
+
 function renderSidebar() {
   const list = document.getElementById("deviceList");
   list.innerHTML = "";
